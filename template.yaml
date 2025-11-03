@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  getConsulta Lambda - Consulta status de pedidos no DynamoDB
+
+Globals:
+  Function:
+    Timeout: 5
+    MemorySize: 256
+    Runtime: nodejs20.x
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        TABLE_NAME: ConsultaPedido
+        AWS_REGION: !Ref AWS::Region
+    Tracing: Active
+
+Resources:
+  GetConsultaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: get-consulta
+      Handler: dist/handler.handler
+      CodeUri: ./
+      Description: Lambda que consulta status de pedidos no DynamoDB
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+              Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/ConsultaPedido
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /consulta/{pedidoId}
+            Method: get
+
+Outputs:
+  GetConsultaApiUrl:
+    Description: "Endpoint da API para consulta de pedidos"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/consulta/{pedidoId}"
